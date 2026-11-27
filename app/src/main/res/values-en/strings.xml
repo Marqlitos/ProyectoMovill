@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ProyectoM</string>
+    <string name="app_title">ITSURTIDITO</string>
+    <string name="back">Back</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="loading">Loading...</string>
+
+    <!-- Home Screen -->
+    <string name="home_welcome_title">Welcome to the Sales Panel!</string>
+    <string name="home_welcome_subtitle">Select a menu option to continue</string>
+    <string name="menu_profile_title">My Profile</string>
+    <string name="menu_profile_desc">View details, profile picture and log out</string>
+    <string name="menu_catalog_title">Product Catalog</string>
+    <string name="menu_catalog_desc">Explore deals and products of interest</string>
+    <string name="menu_checkout_title">Checkout</string>
+    <string name="menu_checkout_desc">Continue purchasing items in your shopping cart</string>
+    <string name="menu_history_title">Sales History</string>
+    <string name="menu_history_desc">View your past sales history</string>
+    <string name="menu_settings_title">Settings</string>
+    <string name="menu_settings_desc">Toggle app-wide dark / light mode</string>
+
+    <!-- Catalog Screen -->
+    <string name="catalog_title">Product Catalog</string>
+    <string name="cart_button">Cart (%1$d)</string>
+    <string name="add_product">Add Product</string>
+    <string name="search_placeholder">Search product...</string>
+    <string name="add_to_cart">Add to cart</string>
+    <string name="edit">Edit</string>
+    <string name="no_products">No products available</string>
+
+    <!-- Add / Edit Product -->
+    <string name="add_product_title">New Product</string>
+    <string name="edit_product_title">Edit Product</string>
+    <string name="product_name">Product name</string>
+    <string name="product_price">Price</string>
+    <string name="product_stock">Available stock</string>
+    <string name="product_category">Category</string>
+    <string name="save">Save</string>
+    <string name="update">Update</string>
+    <string name="change_image">Change product image</string>
+
+    <!-- Checkout Screen -->
+    <string name="checkout_title">Sales Process (Checkout)</string>
+    <string name="customer_name">Customer name</string>
+    <string name="payment_method">Payment Method</string>
+    <string name="cash">Cash</string>
+    <string name="card">Credit/Debit Card</string>
+    <string name="transfer">Bank Transfer</string>
+    <string name="delivery_pickup">Store pickup</string>
+    <string name="delivery_home">Home delivery</string>
+    <string name="order_summary">Order Summary</string>
+    <string name="subtotal">Subtotal</string>
+    <string name="tax">VAT (16%)</string>
+    <string name="total">Total</string>
+    <string name="confirm_order">Confirm &amp; Process Sale</string>
+    <string name="empty_cart">Your cart is empty</string>
+    <string name="delivery_time">Delivery / pickup time</string>
+    <string name="select_time">Select time</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Sales History</string>
+    <string name="no_history">No sales recorded yet</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="dark_mode_desc">Enable dark theme across the application</string>
+
+    <!-- Auth & Profile -->
+    <string name="login_title">Login</string>
+    <string name="login_welcome">Welcome</string>
+    <string name="login_subtitle">Log in to continue</string>
+    <string name="login_demo_hint">Demo: demo@ITSURTIDITO.com / 123456</string>
+    <string name="email">Email address</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm password</string>
+    <string name="full_name">Full name</string>
+    <string name="age">Age (mandatory)</string>
+    <string name="phone">Phone number</string>
+    <string name="age_requirement_desc">Age is mandatory as this is an online sales app.</string>
+    <string name="enter_button">Sign In</string>
+    <string name="create_account">Create account</string>
+    <string name="already_have_account">Already have an account</string>
+    <string name="register_button">Register</string>
+    <string name="register_title">Register</string>
+    <string name="profile_title">User Profile</string>
+    <string name="logout">Log out</string>
+    <string name="change_profile_photo">Change profile picture</string>
+    <string name="no_profile_photo">No profile picture</string>
+    <string name="not_logged_in_title">Not logged in</string>
+    <string name="not_logged_in_desc">Log in or create an account to manage your profile.</string>
+</resources>

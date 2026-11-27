@@ -29,9 +29,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.proyectom.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +47,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ITSURTIDITO", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.app_title), fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -58,18 +60,18 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "¡Bienvenido al Panel de Ventas!",
+                text = stringResource(R.string.home_welcome_title),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Selecciona una opción del menú para continuar",
+                text = stringResource(R.string.home_welcome_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -77,8 +79,8 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             MenuCard(
-                title = "Mi Perfil",
-                description = "Consultar datos, foto de perfil y cerrar sesión",
+                title = stringResource(R.string.menu_profile_title),
+                description = stringResource(R.string.menu_profile_desc),
                 icon = Icons.Default.AccountCircle,
                 onClick = onNavigateToProfile
             )
@@ -86,8 +88,8 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             MenuCard(
-                title = "Catálogo de Productos",
-                description = "Explora las ofertas y productos que te pueden interesar",
+                title = stringResource(R.string.menu_catalog_title),
+                description = stringResource(R.string.menu_catalog_desc),
                 icon = Icons.Default.Store,
                 onClick = onNavigateToCatalog
             )
@@ -95,8 +97,8 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             MenuCard(
-                title = "Continuar con la compra (Checkout)",
-                description = "Continua con la compra de tus productos guardados en tu carrito",
+                title = stringResource(R.string.menu_checkout_title),
+                description = stringResource(R.string.menu_checkout_desc),
                 icon = Icons.Default.ShoppingCart,
                 onClick = onNavigateToCheckout
             )
@@ -104,8 +106,8 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             MenuCard(
-                title = "Historial de Ventas",
-                description = "Ver lista de tus ventas realizadas",
+                title = stringResource(R.string.menu_history_title),
+                description = stringResource(R.string.menu_history_desc),
                 icon = Icons.Default.List,
                 onClick = onNavigateToHistory
             )
@@ -113,8 +115,8 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             MenuCard(
-                title = "Configuración",
-                description = "Alternar modo oscuro / claro general",
+                title = stringResource(R.string.menu_settings_title),
+                description = stringResource(R.string.menu_settings_desc),
                 icon = Icons.Default.Settings,
                 onClick = onNavigateToSettings
             )
