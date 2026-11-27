@@ -2,17 +2,20 @@ package com.example.proyectom.ui.components
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -23,12 +26,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import coil.compose.AsyncImage
 import com.example.proyectom.util.ImageStorageManager
+import java.io.File
 
 @Composable
 fun ImagePickerSection(
@@ -43,12 +52,6 @@ fun ImagePickerSection(
 
     LaunchedEffect(permissionError) {
         permissionError?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
-    }
-
-    val galleryPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_IMAGES
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
     }
 
     val takePictureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
@@ -84,14 +87,6 @@ fun ImagePickerSection(
         takePictureLauncher.launch(tempUri)
     }
 
-    val galleryPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) {
-            permissionError = "Permiso para acceder a imágenes denegado. Se requiere para elegir desde galería."
-            return@rememberLauncherForActivityResult
-        }
-        pickFromGalleryLauncher.launch("image/*")
-    }
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -123,18 +118,7 @@ fun ImagePickerSection(
             }
 
             OutlinedButton(
-                onClick = {
-                    val granted = ContextCompat.checkSelfPermission(
-                        context,
-                        galleryPermission
-                    ) == PackageManager.PERMISSION_GRANTED
-
-                    if (granted) {
-                        pickFromGalleryLauncher.launch("image/*")
-                    } else {
-                        galleryPermissionLauncher.launch(galleryPermission)
-                    }
-                },
+                onClick = { pickFromGalleryLauncher.launch("image/*") },
                 modifier = Modifier.weight(1f)
             ) {
                 Text("Elegir de galería")
@@ -151,5 +135,44 @@ fun ImagePickerSection(
         }
 
         Spacer(modifier = Modifier.height(2.dp))
+    }
+}
+
+@Composable
+fun ProductImagePreview(
+    imagePath: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 160.dp,
+    imageUrl: String = ""
+) {
+    val model: Any? = when {
+        imageUrl.isNotBlank() -> imageUrl
+        imagePath.isNotBlank() -> File(imagePath)
+        else -> null
+    }
+
+    if (model != null) {
+        AsyncImage(
+            model = model,
+            contentDescription = "Imagen del producto",
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.Crop
+        )
+    } else {
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Sin imagen",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

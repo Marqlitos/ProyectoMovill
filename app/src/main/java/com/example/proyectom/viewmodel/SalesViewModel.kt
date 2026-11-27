@@ -7,6 +7,7 @@ import com.example.proyectom.data.repository.ProductRepository
 import com.example.proyectom.model.CartItem
 import com.example.proyectom.model.Order
 import com.example.proyectom.model.Product
+import com.example.proyectom.util.ProductImageUploader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,22 @@ import java.util.Locale
 class SalesViewModel(
     private val productRepository: ProductRepository = FirebaseProductRepository()
 ) : ViewModel() {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     // Catalog Products
     private val _products = MutableStateFlow(
@@ -111,18 +128,31 @@ class SalesViewModel(
         _countryCity.value = location
     }
 
-    fun addProductToCatalog(name: String, price: Double, category: String, description: String): Boolean {
+    fun addProductToCatalog(
+        name: String,
+        price: Double,
+        category: String,
+        description: String,
+        imagePath: String = ""
+    ): Boolean {
         if (name.isBlank() || price <= 0.0) return false
         val newProduct = Product(
             id = "PROD-${System.currentTimeMillis().toString().takeLast(5)}",
             name = name.trim(),
             price = price,
             category = if (category.isBlank()) "General" else category.trim(),
-            description = description.trim()
+            description = description.trim(),
+            imagePath = imagePath
         )
         _products.update { listOf(newProduct) + it }
         viewModelScope.launch {
-            productRepository.createProduct(newProduct)
+            val productWithImage = subirImagenSiHaceFalta(newProduct)
+            if (productWithImage.imageUrl != newProduct.imageUrl) {
+                _products.update { currentList ->
+                    currentList.map { if (it.id == productWithImage.id) productWithImage else it }
+                }
+            }
+            productRepository.createProduct(productWithImage)
         }
         return true
     }
@@ -132,8 +162,26 @@ class SalesViewModel(
             currentList.map { if (it.id == product.id) product else it }
         }
         viewModelScope.launch {
-            productRepository.updateProduct(product)
+            val productWithImage = subirImagenSiHaceFalta(product)
+            if (productWithImage.imageUrl != product.imageUrl) {
+                _products.update { currentList ->
+                    currentList.map { if (it.id == productWithImage.id) productWithImage else it }
+                }
+            }
+            productRepository.updateProduct(productWithImage)
         }
+    }
+
+    /**
+     * Sube la foto local a Firebase Storage y devuelve el producto con la URL remota.
+     * Si la subida falla, se conserva la ruta local para que la imagen siga viéndose
+     * en este dispositivo.
+     */
+    private suspend fun subirImagenSiHaceFalta(product: Product): Product {
+        if (product.imagePath.isBlank() || product.imageUrl.isNotBlank()) return product
+        val url = ProductImageUploader.upload(product.imagePath, product.id).getOrNull()
+            ?: return product
+        return product.copy(imageUrl = url)
     }
 
     fun deleteProduct(productId: String) {
@@ -145,6 +193,7 @@ class SalesViewModel(
         }
         viewModelScope.launch {
             productRepository.deleteProduct(productId)
+            ProductImageUploader.delete(productId)
         }
     }
 

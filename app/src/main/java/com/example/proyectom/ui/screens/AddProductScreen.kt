@@ -8,11 +8,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.proyectom.ui.components.ImagePickerSection
+import com.example.proyectom.ui.components.ProductImagePreview
 import com.example.proyectom.viewmodel.SalesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,6 +28,7 @@ fun AddProductScreen(
     var priceStr by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var imagePath by remember { mutableStateOf("") }
 
     var showErrorDialog by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
@@ -93,6 +97,18 @@ fun AddProductScreen(
                 maxLines = 3
             )
 
+            ProductImagePreview(
+                imagePath = imagePath,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            ImagePickerSection(
+                title = "Foto del producto",
+                prefix = "producto"
+            ) { selectedPath ->
+                imagePath = selectedPath
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
@@ -109,7 +125,8 @@ fun AddProductScreen(
                             name = name,
                             price = price,
                             category = category,
-                            description = description
+                            description = description,
+                            imagePath = imagePath
                         )
                         if (success) {
                             onNavigateBack()

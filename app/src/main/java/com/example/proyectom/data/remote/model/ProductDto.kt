@@ -8,7 +8,9 @@ data class ProductDto(
     @SerializedName("name") val name: String? = null,
     @SerializedName("price") val price: Double? = null,
     @SerializedName("category") val category: String? = null,
-    @SerializedName("description") val description: String? = null
+    @SerializedName("description") val description: String? = null,
+    @SerializedName("imagePath") val imagePath: String? = null,
+    @SerializedName("imageUrl") val imageUrl: String? = null
 )
 
 fun ProductDto.toDomain(): Product {
@@ -17,7 +19,9 @@ fun ProductDto.toDomain(): Product {
         name = name.orEmpty(),
         price = price ?: 0.0,
         category = category.orEmpty(),
-        description = description.orEmpty()
+        description = description.orEmpty(),
+        imagePath = imagePath.orEmpty(),
+        imageUrl = imageUrl.orEmpty()
     )
 }
 
@@ -27,6 +31,8 @@ fun Product.toDto(): ProductDto {
         name = name,
         price = price,
         category = category,
-        description = description
+        description = description,
+        imagePath = imagePath,
+        imageUrl = imageUrl
     )
 }

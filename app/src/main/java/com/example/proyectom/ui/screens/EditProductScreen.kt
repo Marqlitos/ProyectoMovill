@@ -16,6 +16,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.proyectom.model.Product
+import com.example.proyectom.ui.components.ImagePickerSection
+import com.example.proyectom.ui.components.ProductImagePreview
 import com.example.proyectom.viewmodel.SalesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,10 +30,11 @@ fun EditProductScreen(
     val products by viewModel.products.collectAsState()
     val product = products.find { it.id == productId }
 
-    var name by remember { mutableStateOf(product?.name ?: "") }
-    var priceStr by remember { mutableStateOf(product?.price?.toString() ?: "") }
-    var category by remember { mutableStateOf(product?.category ?: "") }
-    var description by remember { mutableStateOf(product?.description ?: "") }
+    var name by remember(product?.id) { mutableStateOf(product?.name ?: "") }
+    var priceStr by remember(product?.id) { mutableStateOf(product?.price?.toString() ?: "") }
+    var category by remember(product?.id) { mutableStateOf(product?.category ?: "") }
+    var description by remember(product?.id) { mutableStateOf(product?.description ?: "") }
+    var imagePath by remember(product?.id) { mutableStateOf(product?.imagePath ?: "") }
 
     var showErrorDialog by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
@@ -131,6 +134,19 @@ fun EditProductScreen(
                 maxLines = 3
             )
 
+            ProductImagePreview(
+                imagePath = imagePath,
+                imageUrl = if (imagePath.isBlank()) product?.imageUrl.orEmpty() else "",
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+
+            ImagePickerSection(
+                title = "Foto del producto",
+                prefix = "producto"
+            ) { selectedPath ->
+                imagePath = selectedPath
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
@@ -147,7 +163,11 @@ fun EditProductScreen(
                             name = name.trim(),
                             price = price,
                             category = if (category.isBlank()) "General" else category.trim(),
-                            description = description.trim()
+                            description = description.trim(),
+                            imagePath = imagePath,
+                            // Si el usuario eligió otra foto, se descarta la URL anterior
+                            // para que la nueva se suba a Firebase Storage.
+                            imageUrl = if (imagePath != product.imagePath) "" else product.imageUrl
                         )
                         viewModel.updateProduct(updatedProduct)
                         onNavigateBack()
