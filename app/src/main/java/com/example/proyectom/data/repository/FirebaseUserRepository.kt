@@ -8,7 +8,9 @@ import kotlinx.coroutines.tasks.await
 class FirebaseUserRepository : UserRepository {
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
-    private val database = FirebaseDatabase.getInstance().getReference("users")
+    private val database = FirebaseDatabase.getInstance().getReference("users").apply {
+        keepSynced(true)
+    }
 
     override suspend fun registerUser(
         fullName: String,
