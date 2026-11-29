@@ -16,6 +16,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.proyectom.model.Product
+import com.example.proyectom.model.ProductCategories
+import com.example.proyectom.ui.components.CategoryDropdown
 import com.example.proyectom.ui.components.ImagePickerSection
 import com.example.proyectom.ui.components.ProductImagePreview
 import com.example.proyectom.viewmodel.SalesViewModel
@@ -118,12 +120,10 @@ fun EditProductScreen(
                 singleLine = true
             )
 
-            OutlinedTextField(
-                value = category,
-                onValueChange = { category = it },
-                label = { Text("Categoría") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+            CategoryDropdown(
+                selectedCategory = category,
+                onCategorySelected = { category = it },
+                modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
@@ -162,7 +162,7 @@ fun EditProductScreen(
                         val updatedProduct = product.copy(
                             name = name.trim(),
                             price = price,
-                            category = if (category.isBlank()) "General" else category.trim(),
+                            category = if (category.isBlank()) ProductCategories.DEFAULT else category.trim(),
                             description = description.trim(),
                             imagePath = imagePath,
                             // Si el usuario eligió otra foto, se descarta la URL anterior

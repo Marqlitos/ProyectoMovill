@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.proyectom.model.ProductCategories
+import com.example.proyectom.ui.components.CategoryDropdown
 import com.example.proyectom.ui.components.ImagePickerSection
 import com.example.proyectom.ui.components.ProductImagePreview
 import com.example.proyectom.viewmodel.SalesViewModel
@@ -81,12 +83,10 @@ fun AddProductScreen(
                 singleLine = true
             )
 
-            OutlinedTextField(
-                value = category,
-                onValueChange = { category = it },
-                label = { Text("Categoría (Ej. Electrónica, Hogar)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+            CategoryDropdown(
+                selectedCategory = category,
+                onCategorySelected = { category = it },
+                modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
@@ -119,6 +119,9 @@ fun AddProductScreen(
                         showErrorDialog = true
                     } else if (price == null || price <= 0.0) {
                         errorMessage = "Por favor, ingrese un precio válido mayor a 0."
+                        showErrorDialog = true
+                    } else if (category.isBlank()) {
+                        errorMessage = "Por favor, seleccione una categoría."
                         showErrorDialog = true
                     } else {
                         val success = viewModel.addProductToCatalog(

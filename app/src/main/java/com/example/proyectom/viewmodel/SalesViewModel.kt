@@ -7,6 +7,7 @@ import com.example.proyectom.data.repository.ProductRepository
 import com.example.proyectom.model.CartItem
 import com.example.proyectom.model.Order
 import com.example.proyectom.model.Product
+import com.example.proyectom.model.ProductCategories
 import com.example.proyectom.util.ProductImageUploader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -144,7 +145,7 @@ class SalesViewModel(
             id = "PROD-${System.currentTimeMillis().toString().takeLast(5)}",
             name = name.trim(),
             price = price,
-            category = if (category.isBlank()) "General" else category.trim(),
+            category = if (category.isBlank()) ProductCategories.DEFAULT else category.trim(),
             description = description.trim(),
             imagePath = imagePath,
             sellerId = sellerId,

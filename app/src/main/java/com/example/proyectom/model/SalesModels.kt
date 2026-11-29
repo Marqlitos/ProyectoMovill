@@ -12,6 +12,34 @@ data class Product(
     val sellerName: String = ""
 )
 
+object ProductCategories {
+    const val DEFAULT = "Otros"
+
+    val ALL: List<String> = listOf(
+        "Electrónica",
+        "Computación",
+        "Celulares y Tablets",
+        "Ropa",
+        "Calzado y Accesorios",
+        "Hogar",
+        "Electrodomésticos",
+        "Muebles",
+        "Deportes y Fitness",
+        "Juguetes y Juegos",
+        "Belleza y Cuidado Personal",
+        "Libros y Revistas",
+        "Vehículos y Autopartes",
+        "Herramientas",
+        "Mascotas",
+        "Bebés y Niños",
+        "Instrumentos Musicales",
+        "Jardín y Exterior",
+        "Oficina y Papelería",
+        "Alimentos y Bebidas",
+        DEFAULT
+    )
+}
+
 data class CartItem(
     val product: Product,
     val quantity: Int
