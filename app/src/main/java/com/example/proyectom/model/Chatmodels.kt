@@ -9,7 +9,10 @@ data class ChatSummary(
     val sellerId: String = "",
     val sellerName: String = "",
     val lastMessage: String = "",
-    val lastTimestamp: Long = 0L
+    val lastTimestamp: Long = 0L,
+    val lastSenderId: String = "",
+    val unreadByBuyer: Boolean = false,
+    val unreadBySeller: Boolean = false
 )
 
 data class ChatMessage(

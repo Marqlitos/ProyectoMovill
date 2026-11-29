@@ -24,6 +24,7 @@ interface ChatRepository {
     fun observeUserChats(userId: String): Flow<List<ChatSummary>>
     fun observeMessages(chatId: String): Flow<List<ChatMessage>>
     suspend fun sendMessage(chatId: String, senderId: String, senderName: String, text: String)
+    suspend fun markChatAsRead(chatId: String, userId: String)
 }
 
 class FirebaseChatRepository(
@@ -110,6 +111,10 @@ class FirebaseChatRepository(
         if (cleanText.isEmpty()) return
 
         val chatNode = chatsRef.child(chatId)
+        val snapshot = chatNode.get().await()
+        val buyerId = snapshot.child("buyerId").getValue(String::class.java).orEmpty()
+        val sellerId = snapshot.child("sellerId").getValue(String::class.java).orEmpty()
+
         val newMsgRef = chatNode.child("messages").push()
         val now = System.currentTimeMillis()
 
@@ -122,11 +127,44 @@ class FirebaseChatRepository(
         )
 
         newMsgRef.setValue(message).await()
-        chatNode.updateChildren(
-            mapOf(
-                "lastMessage" to cleanText,
-                "lastTimestamp" to now
-            )
-        ).await()
+
+        val updates = mutableMapOf<String, Any>(
+            "lastMessage" to cleanText,
+            "lastTimestamp" to now,
+            "lastSenderId" to senderId
+        )
+
+        if (senderId == buyerId) {
+            updates["unreadBySeller"] = true
+            updates["unreadByBuyer"] = false
+        } else if (senderId == sellerId) {
+            updates["unreadByBuyer"] = true
+            updates["unreadBySeller"] = false
+        } else {
+            updates["unreadByBuyer"] = true
+            updates["unreadBySeller"] = true
+        }
+
+        chatNode.updateChildren(updates).await()
+    }
+
+    override suspend fun markChatAsRead(chatId: String, userId: String) {
+        val chatNode = chatsRef.child(chatId)
+        val snapshot = chatNode.get().await()
+        if (snapshot.exists()) {
+            val buyerId = snapshot.child("buyerId").getValue(String::class.java).orEmpty()
+            val sellerId = snapshot.child("sellerId").getValue(String::class.java).orEmpty()
+
+            val updates = mutableMapOf<String, Any>()
+            if (userId == buyerId) {
+                updates["unreadByBuyer"] = false
+            }
+            if (userId == sellerId) {
+                updates["unreadBySeller"] = false
+            }
+            if (updates.isNotEmpty()) {
+                chatNode.updateChildren(updates).await()
+            }
+        }
     }
 }

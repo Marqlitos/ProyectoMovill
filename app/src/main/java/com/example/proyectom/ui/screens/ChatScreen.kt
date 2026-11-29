@@ -33,6 +33,12 @@ fun ChatScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
+    LaunchedEffect(chatId, currentUserId) {
+        if (chatId.isNotBlank() && currentUserId.isNotBlank()) {
+            chatRepository.markChatAsRead(chatId, currentUserId)
+        }
+    }
+
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) {
             listState.animateScrollToItem(messages.lastIndex)

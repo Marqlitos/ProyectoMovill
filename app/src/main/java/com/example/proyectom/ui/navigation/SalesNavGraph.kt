@@ -129,7 +129,9 @@ fun SalesNavGraph(
                         } else {
                             navController.navigate("login")
                         }
-                    }
+                    },
+                    onNavigateToChats = { navController.navigate("chats") },
+                    chatRepository = chatRepository
                 )
             }
             composable("login") {
@@ -215,7 +217,8 @@ fun SalesNavGraph(
             composable("chats") {
                 ChatsListScreen(
                     chatRepository = chatRepository,
-                    onOpenChat = { chatId -> navController.navigate("chat/$chatId") }
+                    onOpenChat = { chatId -> navController.navigate("chat/$chatId") },
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
             composable("chat/{chatId}") { backStackEntry ->

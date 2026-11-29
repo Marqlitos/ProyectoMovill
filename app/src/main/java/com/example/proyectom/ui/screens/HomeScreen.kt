@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,6 +40,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.proyectom.R
+import com.example.proyectom.data.repository.ChatRepository
+import com.example.proyectom.data.repository.FirebaseChatRepository
+import com.google.firebase.auth.FirebaseAuth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,8 +51,16 @@ fun HomeScreen(
     onNavigateToCheckout: () -> Unit,
     onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToProfile: () -> Unit
+    onNavigateToProfile: () -> Unit,
+    onNavigateToChats: () -> Unit,
+    chatRepository: ChatRepository = remember { FirebaseChatRepository() }
 ) {
+    val currentUserId = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+    val chats by chatRepository.observeUserChats(currentUserId).collectAsState(initial = emptyList())
+    val unreadCount = chats.count { chat ->
+        (chat.buyerId == currentUserId && chat.unreadByBuyer) || (chat.sellerId == currentUserId && chat.unreadBySeller)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -97,6 +114,16 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             MenuCard(
+                title = stringResource(R.string.menu_messages_title),
+                description = if (unreadCount > 0) "¡Tienes $unreadCount mensaje(s) nuevo(s)!" else stringResource(R.string.menu_messages_desc),
+                icon = Icons.Default.Email,
+                badgeCount = unreadCount,
+                onClick = onNavigateToChats
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            MenuCard(
                 title = stringResource(R.string.menu_checkout_title),
                 description = stringResource(R.string.menu_checkout_desc),
                 icon = Icons.Default.ShoppingCart,
@@ -129,13 +156,16 @@ fun MenuCard(
     title: String,
     description: String,
     icon: ImageVector,
+    badgeCount: Int = 0,
     onClick: () -> Unit
 ) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(
+            containerColor = if (badgeCount > 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+        )
     ) {
         Row(
             modifier = Modifier
@@ -143,12 +173,20 @@ fun MenuCard(
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(36.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
+            BadgedBox(
+                badge = {
+                    if (badgeCount > 0) {
+                        Badge { Text(badgeCount.toString()) }
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -161,7 +199,8 @@ fun MenuCard(
                 Text(
                     text = description,
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (badgeCount > 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (badgeCount > 0) FontWeight.Bold else FontWeight.Normal
                 )
             }
         }

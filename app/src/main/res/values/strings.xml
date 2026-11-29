@@ -14,6 +14,8 @@
     <string name="menu_profile_desc">Consultar datos, foto de perfil y cerrar sesión</string>
     <string name="menu_catalog_title">Catálogo de Productos</string>
     <string name="menu_catalog_desc">Explora las ofertas y productos que te pueden interesar</string>
+    <string name="menu_messages_title">Mensajes / Chats</string>
+    <string name="menu_messages_desc">Conversa con vendedores o compradores sobre los productos</string>
     <string name="menu_checkout_title">Continuar con la compra (Checkout)</string>
     <string name="menu_checkout_desc">Continua con la compra de tus productos guardados en tu carrito</string>
     <string name="menu_history_title">Historial de Ventas</string>

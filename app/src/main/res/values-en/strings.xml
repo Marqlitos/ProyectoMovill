@@ -14,6 +14,8 @@
     <string name="menu_profile_desc">View details, profile picture and log out</string>
     <string name="menu_catalog_title">Product Catalog</string>
     <string name="menu_catalog_desc">Explore deals and products of interest</string>
+    <string name="menu_messages_title">Messages / Chats</string>
+    <string name="menu_messages_desc">Chat with sellers or buyers about products</string>
     <string name="menu_checkout_title">Checkout</string>
     <string name="menu_checkout_desc">Continue purchasing items in your shopping cart</string>
     <string name="menu_history_title">Sales History</string>
