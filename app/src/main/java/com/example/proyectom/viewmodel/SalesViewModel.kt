@@ -136,13 +136,19 @@ class SalesViewModel(
         imagePath: String = ""
     ): Boolean {
         if (name.isBlank() || price <= 0.0) return false
+        val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        val sellerId = currentUser?.uid.orEmpty()
+        val sellerName = currentUser?.displayName ?: currentUser?.email ?: "Vendedor"
+
         val newProduct = Product(
             id = "PROD-${System.currentTimeMillis().toString().takeLast(5)}",
             name = name.trim(),
             price = price,
             category = if (category.isBlank()) "General" else category.trim(),
             description = description.trim(),
-            imagePath = imagePath
+            imagePath = imagePath,
+            sellerId = sellerId,
+            sellerName = sellerName
         )
         _products.update { listOf(newProduct) + it }
         viewModelScope.launch {

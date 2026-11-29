@@ -7,7 +7,9 @@ data class Product(
     val category: String = "",
     val description: String = "",
     val imagePath: String = "",
-    val imageUrl: String = ""
+    val imageUrl: String = "",
+    val sellerId: String = "",
+    val sellerName: String = ""
 )
 
 data class CartItem(

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
@@ -17,6 +18,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,8 +27,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.proyectom.R
+import com.example.proyectom.data.repository.FirebaseChatRepository
 import com.example.proyectom.ui.screens.AddProductScreen
 import com.example.proyectom.ui.screens.CatalogScreen
+import com.example.proyectom.ui.screens.ChatScreen
+import com.example.proyectom.ui.screens.ChatsListScreen
 import com.example.proyectom.ui.screens.CheckoutScreen
 import com.example.proyectom.ui.screens.EditProductScreen
 import com.example.proyectom.ui.screens.HistoryScreen
@@ -45,6 +50,8 @@ fun SalesNavGraph(
     windowSizeClass: WindowSizeClass? = null
 ) {
     val navController = rememberNavController()
+    val chatRepository = remember { FirebaseChatRepository() }
+
     val isExpanded = windowSizeClass?.widthSizeClass != null &&
             windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
 
@@ -65,6 +72,12 @@ fun SalesNavGraph(
                     onClick = { navController.navigate("catalog") },
                     icon = { Icon(Icons.Default.Store, contentDescription = "Catálogo") },
                     label = { Text(stringResource(R.string.menu_catalog_title)) }
+                )
+                NavigationRailItem(
+                    selected = currentRoute == "chats",
+                    onClick = { navController.navigate("chats") },
+                    icon = { Icon(Icons.Default.Email, contentDescription = "Mensajes") },
+                    label = { Text("Mensajes") }
                 )
                 NavigationRailItem(
                     selected = currentRoute == "checkout",
@@ -161,7 +174,9 @@ fun SalesNavGraph(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToCheckout = { navController.navigate("checkout") },
                     onNavigateToAddProduct = { navController.navigate("addProduct") },
-                    onNavigateToEditProduct = { productId -> navController.navigate("editProduct/$productId") }
+                    onNavigateToEditProduct = { productId -> navController.navigate("editProduct/$productId") },
+                    onNavigateToChat = { chatId -> navController.navigate("chat/$chatId") },
+                    chatRepository = chatRepository
                 )
             }
             composable("addProduct") {
@@ -195,6 +210,20 @@ fun SalesNavGraph(
                 SettingsScreen(
                     viewModel = salesViewModel,
                     onNavigateBack = { navController.popBackStack() }
+                )
+            }
+            composable("chats") {
+                ChatsListScreen(
+                    chatRepository = chatRepository,
+                    onOpenChat = { chatId -> navController.navigate("chat/$chatId") }
+                )
+            }
+            composable("chat/{chatId}") { backStackEntry ->
+                val chatId = backStackEntry.arguments?.getString("chatId").orEmpty()
+                ChatScreen(
+                    chatId = chatId,
+                    chatRepository = chatRepository,
+                    onBack = { navController.popBackStack() }
                 )
             }
         }

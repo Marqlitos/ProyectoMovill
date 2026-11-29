@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -14,6 +15,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,8 +27,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.proyectom.data.repository.ChatRepository
+import com.example.proyectom.data.repository.FirebaseChatRepository
 import com.example.proyectom.model.Product
 import com.example.proyectom.viewmodel.SalesViewModel
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
 
@@ -34,13 +43,22 @@ fun CatalogScreen(
     onNavigateBack: () -> Unit,
     onNavigateToCheckout: () -> Unit,
     onNavigateToAddProduct: () -> Unit,
-    onNavigateToEditProduct: (String) -> Unit
+    onNavigateToEditProduct: (String) -> Unit,
+    onNavigateToChat: (String) -> Unit,
+    chatRepository: ChatRepository = remember { FirebaseChatRepository() }
 ) {
     val products by viewModel.products.collectAsState()
     val cartItems by viewModel.cartItems.collectAsState()
     val totalItemsCount = cartItems.sumOf {
         it.quantity
     }
+
+    val currentUser = FirebaseAuth.getInstance().currentUser
+    val currentUserId = currentUser?.uid.orEmpty()
+    val currentUserName = currentUser?.displayName ?: currentUser?.email ?: "Usuario"
+    val scope = rememberCoroutineScope()
+
+    var selectedProductForOptions by remember { mutableStateOf<Product?>(null) }
 
     Scaffold(
         topBar = {
@@ -89,7 +107,7 @@ fun CatalogScreen(
         ) {
             item {
                 Text(
-                    text = "Seleccione productos para agregar o presione ✏️ para editar/borrar su publicación:",
+                    text = "Toca cualquier producto para ver las opciones disponibles:",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -99,9 +117,165 @@ fun CatalogScreen(
             items(products) { product ->
                 ProductItemCard(
                     product = product,
+                    onCardClick = { selectedProductForOptions = product },
                     onAddToCart = { viewModel.addToCart(product) },
-                    onEditClick = { onNavigateToEditProduct(product.id) }
+                    onEditClick = { onNavigateToEditProduct(product.id) },
+                    showMessageButton = true,
+                    onMessageSeller = {
+                        val targetSellerId = product.sellerId.ifBlank { "vendedor_tienda" }
+                        val targetSellerName = product.sellerName.ifBlank { "Vendedor Tienda" }
+                        scope.launch {
+                            val chatId = chatRepository.getOrCreateChat(
+                                productId = product.id,
+                                productName = product.name,
+                                buyerId = currentUserId,
+                                buyerName = currentUserName,
+                                sellerId = targetSellerId,
+                                sellerName = targetSellerName
+                            )
+                            onNavigateToChat(chatId)
+                        }
+                    }
                 )
+            }
+        }
+
+        // Bottom Sheet de Opciones al presionar un producto
+        selectedProductForOptions?.let { product ->
+            ModalBottomSheet(
+                onDismissRequest = { selectedProductForOptions = null }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        val imageModel: Any? = when {
+                            product.imageUrl.isNotBlank() -> product.imageUrl
+                            product.imagePath.isNotBlank() -> File(product.imagePath)
+                            else -> null
+                        }
+
+                        if (imageModel != null) {
+                            AsyncImage(
+                                model = imageModel,
+                                contentDescription = product.name,
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = product.name,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "$${String.format(Locale.getDefault(), "%.2f", product.price)}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            if (product.description.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = product.description,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
+                    Text(
+                        text = "Seleccione una opción:",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+
+                    // Opción 1: Agregar al carrito
+                    ListItem(
+                        headlineContent = { Text("Agregar al carrito") },
+                        supportingContent = { Text("Añade este producto a tu orden de compra") },
+                        leadingContent = {
+                            Icon(
+                                imageVector = Icons.Default.ShoppingCart,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                viewModel.addToCart(product)
+                                selectedProductForOptions = null
+                            }
+                    )
+
+                    // Opción 2: Enviar mensaje al vendedor
+                    ListItem(
+                        headlineContent = { Text("Enviar mensaje al vendedor") },
+                        supportingContent = { Text("Inicia un chat con el vendedor sobre este producto") },
+                        leadingContent = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                val targetSellerId = if (product.sellerId.isNotBlank()) product.sellerId else "vendedor_tienda"
+                                val targetSellerName = if (product.sellerName.isNotBlank()) product.sellerName else "Vendedor Tienda"
+                                selectedProductForOptions = null
+                                scope.launch {
+                                    val chatId = chatRepository.getOrCreateChat(
+                                        productId = product.id,
+                                        productName = product.name,
+                                        buyerId = currentUserId,
+                                        buyerName = currentUserName,
+                                        sellerId = targetSellerId,
+                                        sellerName = targetSellerName
+                                    )
+                                    onNavigateToChat(chatId)
+                                }
+                            }
+                    )
+
+                    // Opción 3: Editar producto
+                    ListItem(
+                        headlineContent = { Text("Editar / Borrar publicación") },
+                        supportingContent = { Text("Modifica o elimina la información de este producto") },
+                        leadingContent = {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                selectedProductForOptions = null
+                                onNavigateToEditProduct(product.id)
+                            }
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
             }
         }
     }
@@ -110,13 +284,16 @@ fun CatalogScreen(
 @Composable
 fun ProductItemCard(
     product: Product,
+    onCardClick: () -> Unit,
     onAddToCart: () -> Unit,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    showMessageButton: Boolean = false,
+    onMessageSeller: () -> Unit = {}
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onEditClick),
+            .clickable(onClick = onCardClick),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
@@ -179,12 +356,28 @@ fun ProductItemCard(
                     fontSize = 14.sp
                 )
             }
+
             Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = onAddToCart,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("Agregar", fontSize = 12.sp)
+                Button(
+                    onClick = onAddToCart,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text("Agregar", fontSize = 12.sp)
+                }
+
+                if (showMessageButton) {
+                    OutlinedButton(
+                        onClick = onMessageSeller,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text("Mensaje", fontSize = 11.sp)
+                    }
+                }
             }
         }
     }
