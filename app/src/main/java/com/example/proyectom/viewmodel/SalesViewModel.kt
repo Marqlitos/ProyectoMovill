@@ -23,21 +23,6 @@ class SalesViewModel(
 ) : ViewModel() {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // Catalog Products
     private val _products = MutableStateFlow(
         listOf(

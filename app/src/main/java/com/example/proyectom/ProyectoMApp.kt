@@ -5,8 +5,8 @@ import com.google.firebase.database.FirebaseDatabase
 
 class ProyectoMApp : Application() {
     override fun onCreate() {
+        //pa activar la persistencia
         super.onCreate()
-        // Habilita la persistencia offline en disco para Firebase Realtime Database
         FirebaseDatabase.getInstance().setPersistenceEnabled(true)
     }
 }

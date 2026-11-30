@@ -13,7 +13,6 @@ import kotlinx.coroutines.tasks.await
 class FirebaseProductRepository : ProductRepository {
 
     private val database = FirebaseDatabase.getInstance().getReference("products").apply {
-        // Mantiene el nodo 'products' sincronizado localmente en disco automáticamente
         keepSynced(true)
     }
 

@@ -1,6 +1,7 @@
 package com.example.proyectom.data.remote
 
 import com.example.proyectom.data.remote.api.AuthApiService
+import com.example.proyectom.data.remote.api.ChatApiService
 import com.example.proyectom.data.remote.api.ProductApiService
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -34,5 +35,9 @@ object NetworkModule {
 
     val authApiService: AuthApiService by lazy {
         retrofit.create(AuthApiService::class.java)
+    }
+
+    val chatApiService: ChatApiService by lazy {
+        retrofit.create(ChatApiService::class.java)
     }
 }

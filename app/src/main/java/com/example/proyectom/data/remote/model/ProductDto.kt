@@ -5,12 +5,12 @@ import com.google.gson.annotations.SerializedName
 
 data class ProductDto(
     @SerializedName("id") val id: String? = null,
-    @SerializedName("name") val name: String? = null,
+    @SerializedName("title", alternate = ["name"]) val name: String? = null,
     @SerializedName("price") val price: Double? = null,
     @SerializedName("category") val category: String? = null,
     @SerializedName("description") val description: String? = null,
     @SerializedName("imagePath") val imagePath: String? = null,
-    @SerializedName("imageUrl") val imageUrl: String? = null,
+    @SerializedName("image", alternate = ["imageUrl"]) val imageUrl: String? = null,
     @SerializedName("sellerId") val sellerId: String? = null,
     @SerializedName("sellerName") val sellerName: String? = null
 )
