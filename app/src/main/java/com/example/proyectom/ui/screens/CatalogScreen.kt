@@ -166,7 +166,7 @@ fun CatalogScreen(
             }
         }
 
-        // Bottom Sheet de Opciones al presionar un producto
+        //opciones al presionar un producto
         selectedProductForOptions?.let { product ->
             ModalBottomSheet(
                 onDismissRequest = { selectedProductForOptions = null }
