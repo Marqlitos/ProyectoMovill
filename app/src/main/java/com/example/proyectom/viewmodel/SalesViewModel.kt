@@ -1,14 +1,15 @@
 package com.example.proyectom.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.proyectom.data.repository.FirebaseProductRepository
 import com.example.proyectom.data.repository.ProductRepository
+import com.example.proyectom.data.repository.RoomProductRepository
 import com.example.proyectom.model.CartItem
 import com.example.proyectom.model.Order
 import com.example.proyectom.model.Product
 import com.example.proyectom.model.ProductCategories
-import com.example.proyectom.util.ProductImageUploader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,35 +18,19 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
-class SalesViewModel(
-    private val productRepository: ProductRepository = FirebaseProductRepository()
-) : ViewModel() {
-
+class SalesViewModel(application: Application) : AndroidViewModel(application) {
+    private val productRepository: ProductRepository = RoomProductRepository(application)
 
     // Catalog Products
-    private val _products = MutableStateFlow(
-        listOf(
-            Product("1", "Playera Polo talla M", 150.00, "Ropa", "Vendo playera polo talla M color azul"),
-            Product("2", "Laptop Hp", 1400.00, "Computación", "Vendo laptop por falta de uso"),
-            Product("3", "Vestido casual", 300.00, "Ropa", "Vendo bonito vestido, muy comdo, no menos..."),
-            Product("4", "Nintendo Switch", 2000.00, "Computación", "Vendo nintendo switch con magia, o cambio por algo de mi agrado"),
-            Product("5", "Cafetera Express", 1750.00, "Hogar", "Vendo bonita cafetera express, Solo para conocedores, No menos")
-
-        )
-    )
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
 
     init {
         viewModelScope.launch {
-            productRepository.observeProducts().collect { remoteProducts ->
-                if (remoteProducts.isNotEmpty()) {
-                    _products.value = remoteProducts
-                } else {
-                    _products.value.forEach { product ->
-                        productRepository.createProduct(product)
-                    }
-                }
+            productRepository.observeProducts().collect { localProducts ->
+                _products.value = localProducts
             }
         }
     }
@@ -127,7 +112,7 @@ class SalesViewModel(
         val sellerName = currentUser?.displayName ?: currentUser?.email ?: "Vendedor"
 
         val newProduct = Product(
-            id = "PROD-${System.currentTimeMillis().toString().takeLast(5)}",
+            id = UUID.randomUUID().toString(),
             name = name.trim(),
             price = price,
             category = if (category.isBlank()) ProductCategories.DEFAULT else category.trim(),
@@ -136,56 +121,30 @@ class SalesViewModel(
             sellerId = sellerId,
             sellerName = sellerName
         )
-        _products.update { listOf(newProduct) + it }
         viewModelScope.launch {
-            val productWithImage = subirImagenSiHaceFalta(newProduct)
-            if (productWithImage.imageUrl != newProduct.imageUrl) {
-                _products.update { currentList ->
-                    currentList.map { if (it.id == productWithImage.id) productWithImage else it }
-                }
+            productRepository.createProduct(newProduct).onFailure { error ->
+                Log.e(TAG, "No se pudo guardar el producto en el catálogo local.", error)
             }
-            productRepository.createProduct(productWithImage)
         }
         return true
     }
 
     fun updateProduct(product: Product) {
-        _products.update { currentList ->
-            currentList.map { if (it.id == product.id) product else it }
-        }
         viewModelScope.launch {
-            val productWithImage = subirImagenSiHaceFalta(product)
-            if (productWithImage.imageUrl != product.imageUrl) {
-                _products.update { currentList ->
-                    currentList.map { if (it.id == productWithImage.id) productWithImage else it }
-                }
+            productRepository.updateProduct(product).onFailure { error ->
+                Log.e(TAG, "No se pudo actualizar el producto en el catálogo local.", error)
             }
-            productRepository.updateProduct(productWithImage)
         }
-    }
-
-    /**
-     * Sube la foto local a Firebase Storage y devuelve el producto con la URL remota.
-     * Si la subida falla, se conserva la ruta local para que la imagen siga viéndose
-     * en este dispositivo.
-     */
-    private suspend fun subirImagenSiHaceFalta(product: Product): Product {
-        if (product.imagePath.isBlank() || product.imageUrl.isNotBlank()) return product
-        val url = ProductImageUploader.upload(product.imagePath, product.id).getOrNull()
-            ?: return product
-        return product.copy(imageUrl = url)
     }
 
     fun deleteProduct(productId: String) {
-        _products.update { currentList ->
-            currentList.filter { it.id != productId }
-        }
         _cartItems.update { currentCart ->
             currentCart.filter { it.product.id != productId }
         }
         viewModelScope.launch {
-            productRepository.deleteProduct(productId)
-            ProductImageUploader.delete(productId)
+            productRepository.deleteProduct(productId).onFailure { error ->
+                Log.e(TAG, "No se pudo eliminar el producto del catálogo local.", error)
+            }
         }
     }
 
@@ -310,5 +269,9 @@ class SalesViewModel(
 
     fun clearLastCreatedOrder() {
         _lastCreatedOrder.value = null
+    }
+
+    private companion object {
+        const val TAG = "SalesViewModel"
     }
 }
