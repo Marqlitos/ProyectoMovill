@@ -28,12 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.proyectom.R
 import com.example.proyectom.data.repository.ChatRepository
 import com.example.proyectom.data.repository.FirebaseChatRepository
 import com.example.proyectom.model.Product
@@ -78,10 +80,10 @@ fun CatalogScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Catálogo de Productos") },
+                title = { Text(stringResource(R.string.catalog_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Regresar")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -97,7 +99,7 @@ fun CatalogScreen(
                         }
                     ) {
                         IconButton(onClick = onNavigateToCheckout) {
-                            Icon(Icons.Default.ShoppingCart, contentDescription = "Ver Carrito")
+                            Icon(Icons.Default.ShoppingCart, contentDescription = stringResource(R.string.menu_checkout_title))
                         }
                     }
                 }
@@ -109,7 +111,7 @@ fun CatalogScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Agregar Producto")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_product))
             }
         }
     ) { paddingValues ->
@@ -132,12 +134,12 @@ fun CatalogScreen(
                     .then(widthModifier)
                     .fillMaxWidth()
                     .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = "Toca cualquier producto para ver las opciones disponibles:",
+                        text = stringResource(R.string.catalog_instruction),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -171,7 +173,7 @@ fun CatalogScreen(
             }
         }
 
-        //opciones al presionar un producto
+        // Opciones al presionar un producto
         selectedProductForOptions?.let { product ->
             ModalBottomSheet(
                 onDismissRequest = { selectedProductForOptions = null }
@@ -230,7 +232,7 @@ fun CatalogScreen(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
 
                     Text(
-                        text = "Seleccione una opción:",
+                        text = stringResource(R.string.select_option),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -238,8 +240,8 @@ fun CatalogScreen(
 
                     // Opción 1: Agregar al carrito
                     ListItem(
-                        headlineContent = { Text("Agregar al carrito") },
-                        supportingContent = { Text("Añade este producto a tu orden de compra") },
+                        headlineContent = { Text(stringResource(R.string.add_to_cart)) },
+                        supportingContent = { Text(stringResource(R.string.add_to_cart_desc)) },
                         leadingContent = {
                             Icon(
                                 imageVector = Icons.Default.ShoppingCart,
@@ -257,8 +259,8 @@ fun CatalogScreen(
 
                     // Opción 2: Enviar mensaje al vendedor
                     ListItem(
-                        headlineContent = { Text("Enviar mensaje al vendedor") },
-                        supportingContent = { Text("Inicia un chat con el vendedor sobre este producto") },
+                        headlineContent = { Text(stringResource(R.string.send_message_to_seller)) },
+                        supportingContent = { Text(stringResource(R.string.chat_with_seller_desc)) },
                         leadingContent = {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
@@ -269,8 +271,8 @@ fun CatalogScreen(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
-                                val targetSellerId = if (product.sellerId.isNotBlank()) product.sellerId else "vendedor_tienda"
-                                val targetSellerName = if (product.sellerName.isNotBlank()) product.sellerName else "Vendedor Tienda"
+                                val targetSellerId = product.sellerId.ifBlank { "vendedor_tienda" }
+                                val targetSellerName = product.sellerName.ifBlank { "Vendedor Tienda" }
                                 selectedProductForOptions = null
                                 scope.launch {
                                     val chatId = chatRepository.getOrCreateChat(
@@ -288,8 +290,8 @@ fun CatalogScreen(
 
                     // Opción 3: Editar producto
                     ListItem(
-                        headlineContent = { Text("Editar / Borrar publicación") },
-                        supportingContent = { Text("Modifica o elimina la información de este producto") },
+                        headlineContent = { Text(stringResource(R.string.edit_delete_post)) },
+                        supportingContent = { Text(stringResource(R.string.edit_product_desc)) },
                         leadingContent = {
                             Icon(
                                 imageVector = Icons.Default.Edit,
@@ -337,46 +339,50 @@ fun ProductItemCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         if (largeLayout) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                if (imageModel != null) {
-                    AsyncImage(
-                        model = imageModel,
-                        contentDescription = "Imagen de ${product.name}",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
+            // Diseño de tarjeta cuadrada grande (para pantallas grandes / modo horizontal)
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Foto prominente ocupando la parte superior
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                        contentAlignment = Alignment.Center
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Image,
-                            contentDescription = null,
-                            modifier = Modifier.size(48.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (imageModel != null) {
+                            AsyncImage(
+                                model = imageModel,
+                                contentDescription = product.name,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Image,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .align(Alignment.Center),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
-                }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    // Abajo solo el nombre y el precio
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                            .padding(end = 40.dp) // Espacio para que el botón flotante no tape el texto
+                    ) {
                         Text(
                             text = product.name,
                             fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "$${String.format(Locale.getDefault(), "%.2f", product.price)}",
                             fontWeight = FontWeight.Bold,
@@ -384,20 +390,28 @@ fun ProductItemCard(
                             fontSize = 14.sp
                         )
                     }
+                }
 
-                    IconButton(
-                        onClick = onAddToCart,
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ShoppingCart,
-                            contentDescription = "Agregar ${product.name} al carrito",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                // Botón para agregar al carrito en la esquina inferior derecha de cada cuadrado
+                FilledIconButton(
+                    onClick = onAddToCart,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(8.dp)
+                        .size(40.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ShoppingCart,
+                        contentDescription = stringResource(R.string.add_to_cart),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         } else {
+            // Diseño compacto en lista (para móviles verticales)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -408,7 +422,7 @@ fun ProductItemCard(
                 if (imageModel != null) {
                     AsyncImage(
                         model = imageModel,
-                        contentDescription = "Imagen de ${product.name}",
+                        contentDescription = product.name,
                         modifier = Modifier
                             .size(56.dp)
                             .clip(RoundedCornerShape(8.dp)),
@@ -431,7 +445,7 @@ fun ProductItemCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "Editar",
+                                contentDescription = stringResource(R.string.edit),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -462,7 +476,7 @@ fun ProductItemCard(
                         onClick = onAddToCart,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Text("Agregar", fontSize = 12.sp)
+                        Text(stringResource(R.string.add), fontSize = 12.sp)
                     }
 
                     if (showMessageButton) {
@@ -470,7 +484,7 @@ fun ProductItemCard(
                             onClick = onMessageSeller,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text("Mensaje", fontSize = 11.sp)
+                            Text(stringResource(R.string.message), fontSize = 11.sp)
                         }
                     }
                 }

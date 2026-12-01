@@ -270,7 +270,8 @@ fun SalesNavGraph(
                         onNavigateToAddProduct = { navController.navigate("addProduct") },
                         onNavigateToEditProduct = { productId -> navController.navigate("editProduct/$productId") },
                         onNavigateToChat = { chatId -> navController.navigate("chat/$chatId") },
-                        chatRepository = chatRepository
+                        chatRepository = chatRepository,
+                        windowSizeClass = windowSizeClass
                     )
                 }
                 composable("addProduct") {

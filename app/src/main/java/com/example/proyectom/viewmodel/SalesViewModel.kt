@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,11 +25,16 @@ import java.util.UUID
 class SalesViewModel(application: Application) : AndroidViewModel(application) {
     private val productRepository: ProductRepository = RoomProductRepository(application)
 
+    // Additional Settings states
+    private val _selectedLanguage = MutableStateFlow("Español")
+    val selectedLanguage: StateFlow<String> = _selectedLanguage.asStateFlow()
+
     // Catalog Products
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
 
     init {
+        setLanguage("Español")
         viewModelScope.launch {
             productRepository.observeProducts().collect { localProducts ->
                 _products.value = localProducts
@@ -77,10 +84,6 @@ class SalesViewModel(application: Application) : AndroidViewModel(application) {
         _isDarkMode.value = enabled
     }
 
-    // Additional Settings states
-    private val _selectedLanguage = MutableStateFlow("Español")
-    val selectedLanguage: StateFlow<String> = _selectedLanguage.asStateFlow()
-
     private val _notificationsEnabled = MutableStateFlow(true)
     val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
 
@@ -89,6 +92,13 @@ class SalesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setLanguage(language: String) {
         _selectedLanguage.value = language
+        val tag = when (language) {
+            "English" -> "en"
+            "Português" -> "pt"
+            else -> "es"
+        }
+        val appLocale = LocaleListCompat.forLanguageTags(tag)
+        AppCompatDelegate.setApplicationLocales(appLocale)
     }
 
     fun setNotificationsEnabled(enabled: Boolean) {

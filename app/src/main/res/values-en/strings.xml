@@ -93,4 +93,14 @@
     <string name="no_profile_photo">No profile picture</string>
     <string name="not_logged_in_title">Not logged in</string>
     <string name="not_logged_in_desc">Log in or create an account to manage your profile.</string>
+    <string name="catalog_instruction">Tap any product to view available options:</string>
+    <string name="select_option">Select an option:</string>
+    <string name="add_to_cart_desc">Add this product to your purchase order</string>
+    <string name="send_message_to_seller">Send message to seller</string>
+    <string name="chat_with_seller_desc">Start a chat with the seller about this product</string>
+    <string name="edit_delete_post">Edit / Delete post</string>
+    <string name="edit_product_desc">Modify or delete this product\'s information</string>
+    <string name="add">Add</string>
+    <string name="message">Message</string>
+    <string name="new_messages_count">You have %1$d new message(s)!</string>
 </resources>

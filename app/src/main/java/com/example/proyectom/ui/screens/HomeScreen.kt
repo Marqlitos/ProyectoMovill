@@ -115,7 +115,7 @@ fun HomeScreen(
 
             MenuCard(
                 title = stringResource(R.string.menu_messages_title),
-                description = if (unreadCount > 0) "¡Tienes $unreadCount mensaje(s) nuevo(s)!" else stringResource(R.string.menu_messages_desc),
+                description = if (unreadCount > 0) stringResource(R.string.new_messages_count, unreadCount) else stringResource(R.string.menu_messages_desc),
                 icon = Icons.Default.Email,
                 badgeCount = unreadCount,
                 onClick = onNavigateToChats
