@@ -2,8 +2,10 @@ package com.example.proyectom.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -12,6 +14,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,12 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.proyectom.data.repository.ChatRepository
 import com.example.proyectom.data.repository.FirebaseChatRepository
 import com.example.proyectom.model.Product
+import com.example.proyectom.ui.util.LayoutMode
+import com.example.proyectom.ui.util.WindowSizeUtils
 import com.example.proyectom.viewmodel.SalesViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
@@ -45,8 +51,13 @@ fun CatalogScreen(
     onNavigateToAddProduct: () -> Unit,
     onNavigateToEditProduct: (String) -> Unit,
     onNavigateToChat: (String) -> Unit,
-    chatRepository: ChatRepository = remember { FirebaseChatRepository() }
+    chatRepository: ChatRepository = remember { FirebaseChatRepository() },
+    windowSizeClass: WindowSizeClass? = null
 ) {
+    val layoutMode = LayoutMode.from(windowSizeClass?.widthSizeClass)
+    val gridColumns = WindowSizeUtils.getGridColumns(layoutMode)
+    val contentMaxWidth = WindowSizeUtils.getContentMaxWidth(layoutMode)
+
     val products by viewModel.products.collectAsState()
     val cartItems by viewModel.cartItems.collectAsState()
     val totalItemsCount = cartItems.sumOf {
@@ -98,45 +109,60 @@ fun CatalogScreen(
             }
         }
     ) { paddingValues ->
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(paddingValues),
+            contentAlignment = Alignment.TopCenter
         ) {
-            item {
-                Text(
-                    text = "Toca cualquier producto para ver las opciones disponibles:",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
+            val widthModifier = if (contentMaxWidth != Dp.Unspecified) {
+                Modifier.widthIn(max = contentMaxWidth)
+            } else {
+                Modifier
             }
 
-            items(products) { product ->
-                ProductItemCard(
-                    product = product,
-                    onCardClick = { selectedProductForOptions = product },
-                    onAddToCart = { viewModel.addToCart(product) },
-                    onEditClick = { onNavigateToEditProduct(product.id) },
-                    showMessageButton = true,
-                    onMessageSeller = {
-                        val targetSellerId = product.sellerId.ifBlank { "vendedor_tienda" }
-                        val targetSellerName = product.sellerName.ifBlank { "Vendedor Tienda" }
-                        scope.launch {
-                            val chatId = chatRepository.getOrCreateChat(
-                                productId = product.id,
-                                productName = product.name,
-                                buyerId = currentUserId,
-                                buyerName = currentUserName,
-                                sellerId = targetSellerId,
-                                sellerName = targetSellerName
-                            )
-                            onNavigateToChat(chatId)
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(gridColumns),
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .then(widthModifier)
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        text = "Toca cualquier producto para ver las opciones disponibles:",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                items(products) { product ->
+                    ProductItemCard(
+                        product = product,
+                        onCardClick = { selectedProductForOptions = product },
+                        onAddToCart = { viewModel.addToCart(product) },
+                        onEditClick = { onNavigateToEditProduct(product.id) },
+                        showMessageButton = true,
+                        onMessageSeller = {
+                            val targetSellerId = product.sellerId.ifBlank { "vendedor_tienda" }
+                            val targetSellerName = product.sellerName.ifBlank { "Vendedor Tienda" }
+                            scope.launch {
+                                val chatId = chatRepository.getOrCreateChat(
+                                    productId = product.id,
+                                    productName = product.name,
+                                    buyerId = currentUserId,
+                                    buyerName = currentUserName,
+                                    sellerId = targetSellerId,
+                                    sellerName = targetSellerName
+                                )
+                                onNavigateToChat(chatId)
+                            }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
 

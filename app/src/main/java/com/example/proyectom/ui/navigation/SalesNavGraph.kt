@@ -1,7 +1,12 @@
 package com.example.proyectom.ui.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Email
@@ -10,17 +15,25 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -40,8 +53,15 @@ import com.example.proyectom.ui.screens.LoginScreen
 import com.example.proyectom.ui.screens.ProfileScreen
 import com.example.proyectom.ui.screens.RegisterScreen
 import com.example.proyectom.ui.screens.SettingsScreen
+import com.example.proyectom.ui.util.LayoutMode
 import com.example.proyectom.viewmodel.AuthViewModel
 import com.example.proyectom.viewmodel.SalesViewModel
+
+private data class NavDestination(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+)
 
 @Composable
 fun SalesNavGraph(
@@ -52,70 +72,39 @@ fun SalesNavGraph(
     val navController = rememberNavController()
     val chatRepository = remember { FirebaseChatRepository() }
 
-    val isExpanded = windowSizeClass?.widthSizeClass != null &&
-            windowSizeClass.widthSizeClass != WindowWidthSizeClass.Compact
+    val layoutMode = LayoutMode.from(windowSizeClass?.widthSizeClass)
 
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
 
-    Row(modifier = Modifier.fillMaxSize()) {
-        if (isExpanded) {
-            NavigationRail {
-                NavigationRailItem(
-                    selected = currentRoute == "home",
-                    onClick = { navController.navigate("home") },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                    label = { Text("Inicio") }
-                )
-                NavigationRailItem(
-                    selected = currentRoute == "catalog",
-                    onClick = { navController.navigate("catalog") },
-                    icon = { Icon(Icons.Default.Store, contentDescription = "Catálogo") },
-                    label = { Text(stringResource(R.string.menu_catalog_title)) }
-                )
-                NavigationRailItem(
-                    selected = currentRoute == "chats",
-                    onClick = { navController.navigate("chats") },
-                    icon = { Icon(Icons.Default.Email, contentDescription = "Mensajes") },
-                    label = { Text("Mensajes") }
-                )
-                NavigationRailItem(
-                    selected = currentRoute == "checkout",
-                    onClick = { navController.navigate("checkout") },
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Checkout") },
-                    label = { Text(stringResource(R.string.menu_checkout_title)) }
-                )
-                NavigationRailItem(
-                    selected = currentRoute == "history",
-                    onClick = { navController.navigate("history") },
-                    icon = { Icon(Icons.Default.List, contentDescription = "Historial") },
-                    label = { Text(stringResource(R.string.menu_history_title)) }
-                )
-                NavigationRailItem(
-                    selected = currentRoute == "settings",
-                    onClick = { navController.navigate("settings") },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Ajustes") },
-                    label = { Text(stringResource(R.string.menu_settings_title)) }
-                )
-                NavigationRailItem(
-                    selected = currentRoute == "profile",
-                    onClick = {
-                        if (authViewModel.uiState.value.isAuthenticated) {
-                            navController.navigate("profile")
-                        } else {
-                            navController.navigate("login")
-                        }
-                    },
-                    icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Perfil") },
-                    label = { Text(stringResource(R.string.menu_profile_title)) }
-                )
-            }
-        }
+    val destinations = listOf(
+        NavDestination("home", "Inicio", Icons.Default.Home),
+        NavDestination("catalog", stringResource(R.string.menu_catalog_title), Icons.Default.Store),
+        NavDestination("chats", "Mensajes", Icons.Default.Email),
+        NavDestination("checkout", stringResource(R.string.menu_checkout_title), Icons.Default.ShoppingCart),
+        NavDestination("history", stringResource(R.string.menu_history_title), Icons.Default.List),
+        NavDestination("settings", stringResource(R.string.menu_settings_title), Icons.Default.Settings),
+        NavDestination("profile", stringResource(R.string.menu_profile_title), Icons.Default.AccountCircle)
+    )
 
+    val onNavigate: (String) -> Unit = { route ->
+        when (route) {
+            "profile" -> {
+                if (authViewModel.uiState.value.isAuthenticated) {
+                    navController.navigate("profile")
+                } else {
+                    navController.navigate("login")
+                }
+            }
+            else -> navController.navigate(route)
+        }
+    }
+
+    val navContent: @Composable () -> Unit = {
         NavHost(
             navController = navController,
             startDestination = "home",
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.fillMaxSize()
         ) {
             composable("home") {
                 HomeScreen(
@@ -178,7 +167,8 @@ fun SalesNavGraph(
                     onNavigateToAddProduct = { navController.navigate("addProduct") },
                     onNavigateToEditProduct = { productId -> navController.navigate("editProduct/$productId") },
                     onNavigateToChat = { chatId -> navController.navigate("chat/$chatId") },
-                    chatRepository = chatRepository
+                    chatRepository = chatRepository,
+                    windowSizeClass = windowSizeClass
                 )
             }
             composable("addProduct") {
@@ -230,5 +220,65 @@ fun SalesNavGraph(
                 )
             }
         }
+    }
+
+    when (layoutMode) {
+        LayoutMode.Expanded -> {
+            PermanentNavigationDrawer(
+                drawerContent = {
+                    PermanentDrawerSheet(modifier = Modifier.width(260.dp)) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(R.string.app_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        destinations.forEach { destination ->
+                            NavigationDrawerItem(
+                                label = { Text(destination.label) },
+                                icon = {
+                                    Icon(
+                                        imageVector = destination.icon,
+                                        contentDescription = destination.label
+                                    )
+                                },
+                                selected = currentRoute == destination.route,
+                                onClick = { onNavigate(destination.route) },
+                                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                            )
+                        }
+                    }
+                }
+            ) {
+                navContent()
+            }
+        }
+
+        LayoutMode.Medium -> {
+            Row(modifier = Modifier.fillMaxSize()) {
+                NavigationRail {
+                    destinations.forEach { destination ->
+                        NavigationRailItem(
+                            selected = currentRoute == destination.route,
+                            onClick = { onNavigate(destination.route) },
+                            icon = {
+                                Icon(
+                                    imageVector = destination.icon,
+                                    contentDescription = destination.label
+                                )
+                            },
+                            label = { Text(destination.label) }
+                        )
+                    }
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    navContent()
+                }
+            }
+        }
+
+        LayoutMode.Compact -> navContent()
     }
 }
