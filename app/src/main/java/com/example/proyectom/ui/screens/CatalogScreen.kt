@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,7 +38,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.proyectom.R
 import com.example.proyectom.data.repository.ChatRepository
-import com.example.proyectom.data.repository.FirebaseChatRepository
+import com.example.proyectom.data.repository.RoomChatRepository
 import com.example.proyectom.model.Product
 import com.example.proyectom.ui.util.LayoutMode
 import com.example.proyectom.ui.util.WindowSizeUtils
@@ -56,7 +57,9 @@ fun CatalogScreen(
     onNavigateToAddProduct: () -> Unit,
     onNavigateToEditProduct: (String) -> Unit,
     onNavigateToChat: (String) -> Unit,
-    chatRepository: ChatRepository = remember { FirebaseChatRepository() },
+    chatRepository: ChatRepository = LocalContext.current.let { context ->
+        remember(context) { RoomChatRepository(context) }
+    },
     windowSizeClass: WindowSizeClass? = null
 ) {
     val layoutMode = LayoutMode.from(windowSizeClass?.widthSizeClass)

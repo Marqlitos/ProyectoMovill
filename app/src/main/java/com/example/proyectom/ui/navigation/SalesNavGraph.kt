@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,7 +41,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.proyectom.R
-import com.example.proyectom.data.repository.FirebaseChatRepository
+import com.example.proyectom.data.repository.RoomChatRepository
 import com.example.proyectom.ui.screens.AddProductScreen
 import com.example.proyectom.ui.screens.CatalogScreen
 import com.example.proyectom.ui.screens.ChatScreen
@@ -64,7 +65,8 @@ fun SalesNavGraph(
     windowSizeClass: WindowSizeClass? = null
 ) {
     val navController = rememberNavController()
-    val chatRepository = remember { FirebaseChatRepository() }
+    val context = LocalContext.current
+    val chatRepository = remember(context) { RoomChatRepository(context) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 

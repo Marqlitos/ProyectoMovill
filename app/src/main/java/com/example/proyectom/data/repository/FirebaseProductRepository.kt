@@ -12,9 +12,7 @@ import kotlinx.coroutines.tasks.await
 
 class FirebaseProductRepository : ProductRepository {
 
-    private val database = FirebaseDatabase.getInstance().getReference("products").apply {
-        keepSynced(true)
-    }
+    private val database = FirebaseDatabase.getInstance().getReference("products")
 
     override suspend fun getProducts(): List<Product> {
         return try {

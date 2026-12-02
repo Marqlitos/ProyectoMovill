@@ -1,12 +1,12 @@
 package com.example.proyectom
 
 import android.app.Application
-import com.google.firebase.database.FirebaseDatabase
+import com.example.proyectom.worker.SyncScheduler
 
 class ProyectoMApp : Application() {
     override fun onCreate() {
-        //pa activar la persistencia
         super.onCreate()
-        FirebaseDatabase.getInstance().setPersistenceEnabled(true)
+        // La persistencia offline se maneja con Room (SQLite) y sincronización diferida con WorkManager.
+        SyncScheduler.enqueueAllPendingSyncs(this)
     }
 }

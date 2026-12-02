@@ -52,9 +52,121 @@ interface ProductDao {
     suspend fun deleteSyncedProductsMissingRemotely(remoteIds: List<String>)
 }
 
-@Database(entities = [ProductEntity::class], version = 1, exportSchema = false)
+@Dao
+interface UserDao {
+    @Query("SELECT * FROM users WHERE id = :id LIMIT 1")
+    fun observeUser(id: String): Flow<UserEntity?>
+
+    @Query("SELECT * FROM users WHERE id = :id LIMIT 1")
+    suspend fun getUser(id: String): UserEntity?
+
+    @Query("SELECT * FROM users WHERE pendingOperation IS NOT NULL ORDER BY syncVersion")
+    suspend fun getPendingUsers(): List<UserEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(user: UserEntity)
+
+    @Query(
+        """
+        UPDATE users
+        SET pendingOperation = NULL
+        WHERE id = :id AND syncVersion = :syncVersion
+        """
+    )
+    suspend fun markSynced(id: String, syncVersion: Long): Int
+}
+
+@Dao
+interface ChatDao {
+    @Query(
+        """
+        SELECT * FROM chat_summaries
+        WHERE buyerId = :userId OR sellerId = :userId
+        ORDER BY lastTimestamp DESC
+        """
+    )
+    fun observeUserChats(userId: String): Flow<List<ChatSummaryEntity>>
+
+    @Query("SELECT * FROM chat_summaries WHERE chatId = :chatId LIMIT 1")
+    suspend fun getChat(chatId: String): ChatSummaryEntity?
+
+    @Query("SELECT * FROM chat_summaries WHERE pendingOperation IS NOT NULL ORDER BY syncVersion")
+    suspend fun getPendingChats(): List<ChatSummaryEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertChat(chat: ChatSummaryEntity)
+
+    @Query(
+        """
+        UPDATE chat_summaries
+        SET pendingOperation = NULL
+        WHERE chatId = :chatId AND syncVersion = :syncVersion
+        """
+    )
+    suspend fun markChatSynced(chatId: String, syncVersion: Long): Int
+
+    @Query("SELECT * FROM chat_messages WHERE chatId = :chatId ORDER BY timestamp ASC")
+    fun observeMessages(chatId: String): Flow<List<ChatMessageEntity>>
+
+    @Query("SELECT * FROM chat_messages WHERE messageId = :messageId LIMIT 1")
+    suspend fun getMessage(messageId: String): ChatMessageEntity?
+
+    @Query("SELECT * FROM chat_messages WHERE pendingOperation IS NOT NULL ORDER BY timestamp ASC")
+    suspend fun getPendingMessages(): List<ChatMessageEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertMessage(message: ChatMessageEntity)
+
+    @Query(
+        """
+        UPDATE chat_messages
+        SET pendingOperation = NULL
+        WHERE messageId = :messageId AND syncVersion = :syncVersion
+        """
+    )
+    suspend fun markMessageSynced(messageId: String, syncVersion: Long): Int
+}
+
+@Dao
+interface OrderDao {
+    @Query("SELECT * FROM orders ORDER BY createdAtMillis DESC")
+    fun observeOrders(): Flow<List<OrderEntity>>
+
+    @Query("SELECT * FROM orders WHERE id = :id LIMIT 1")
+    suspend fun getOrder(id: String): OrderEntity?
+
+    @Query("SELECT * FROM orders WHERE pendingOperation IS NOT NULL ORDER BY createdAtMillis ASC")
+    suspend fun getPendingOrders(): List<OrderEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(order: OrderEntity)
+
+    @Query(
+        """
+        UPDATE orders
+        SET pendingOperation = NULL
+        WHERE id = :id AND syncVersion = :syncVersion
+        """
+    )
+    suspend fun markSynced(id: String, syncVersion: Long): Int
+}
+
+@Database(
+    entities = [
+        ProductEntity::class,
+        UserEntity::class,
+        ChatSummaryEntity::class,
+        ChatMessageEntity::class,
+        OrderEntity::class
+    ],
+    version = 2,
+    exportSchema = false
+)
 abstract class LocalAppDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
+    abstract fun userDao(): UserDao
+    abstract fun chatDao(): ChatDao
+    abstract fun orderDao(): OrderDao
 
     companion object {
         @Volatile
@@ -66,7 +178,10 @@ abstract class LocalAppDatabase : RoomDatabase() {
                     context.applicationContext,
                     LocalAppDatabase::class.java,
                     "proyectom.db"
-                ).build().also { instance = it }
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
+                    .also { instance = it }
             }
     }
 }

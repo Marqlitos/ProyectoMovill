@@ -35,13 +35,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.proyectom.R
 import com.example.proyectom.data.repository.ChatRepository
-import com.example.proyectom.data.repository.FirebaseChatRepository
+import com.example.proyectom.data.repository.RoomChatRepository
 import com.google.firebase.auth.FirebaseAuth
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,7 +54,9 @@ fun HomeScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToProfile: () -> Unit,
     onNavigateToChats: () -> Unit,
-    chatRepository: ChatRepository = remember { FirebaseChatRepository() }
+    chatRepository: ChatRepository = LocalContext.current.let { context ->
+        remember(context) { RoomChatRepository(context) }
+    }
 ) {
     val currentUserId = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
     val chats by chatRepository.observeUserChats(currentUserId).collectAsState(initial = emptyList())

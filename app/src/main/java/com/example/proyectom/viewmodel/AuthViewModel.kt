@@ -1,8 +1,9 @@
 package com.example.proyectom.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.proyectom.data.repository.FirebaseUserRepository
+import com.example.proyectom.data.repository.RoomUserRepository
 import com.example.proyectom.data.repository.UserRepository
 import com.example.proyectom.model.AuthUiState
 import com.example.proyectom.model.RegisterRequest
@@ -13,8 +14,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
-    private val userRepository: UserRepository = FirebaseUserRepository()
-) : ViewModel() {
+    application: Application,
+    private val userRepository: UserRepository
+) : AndroidViewModel(application) {
+
+    constructor(application: Application) : this(
+        application = application,
+        userRepository = RoomUserRepository(application)
+    )
 
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()

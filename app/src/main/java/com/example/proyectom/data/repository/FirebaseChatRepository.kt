@@ -31,10 +31,7 @@ class FirebaseChatRepository(
     database: FirebaseDatabase = FirebaseDatabase.getInstance()
 ) : ChatRepository {
 
-    private val chatsRef = database.getReference("chats").apply {
-        // Mantiene el nodo 'chats' (resúmenes y mensajes) sincronizado localmente en disco automáticamente
-        keepSynced(true)
-    }
+    private val chatsRef = database.getReference("chats")
 
     override suspend fun getOrCreateChat(
         productId: String,

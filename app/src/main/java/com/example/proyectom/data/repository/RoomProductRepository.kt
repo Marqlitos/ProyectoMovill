@@ -19,6 +19,7 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
@@ -37,9 +38,7 @@ class RoomProductRepository(
 ) : ProductRepository {
 
     private val productDao = localDatabase.productDao()
-    private val productReference = firebaseDatabase.getReference("products").apply {
-        keepSynced(true)
-    }
+    private val productReference = firebaseDatabase.getReference("products")
     private val connectionReference = firebaseDatabase.getReference(".info/connected")
     private val workManager = WorkManager.getInstance(context.applicationContext)
 
@@ -82,8 +81,13 @@ class RoomProductRepository(
                 isConnected.set(connected)
                 if (connected) {
                     launch(Dispatchers.IO) {
+                        if (productDao.getPendingProducts().isNotEmpty()) {
+                            enqueueSync()
+                        }
                         try {
                             cacheRemoteSnapshot(productReference.get().await())
+                        } catch (error: CancellationException) {
+                            throw error
                         } catch (error: Exception) {
                             Log.e(TAG, "No se pudo actualizar el catálogo al reconectar.", error)
                         }
@@ -101,6 +105,8 @@ class RoomProductRepository(
                 launch(Dispatchers.IO) {
                     try {
                         cacheRemoteSnapshot(snapshot)
+                    } catch (error: CancellationException) {
+                        throw error
                     } catch (error: Exception) {
                         Log.e(TAG, "No se pudo actualizar el catálogo local desde Firebase.", error)
                     }

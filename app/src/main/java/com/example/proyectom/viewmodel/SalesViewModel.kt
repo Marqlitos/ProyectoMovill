@@ -4,7 +4,9 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.proyectom.data.repository.OrderRepository
 import com.example.proyectom.data.repository.ProductRepository
+import com.example.proyectom.data.repository.RoomOrderRepository
 import com.example.proyectom.data.repository.RoomProductRepository
 import com.example.proyectom.model.CartItem
 import com.example.proyectom.model.Order
@@ -24,6 +26,7 @@ import java.util.UUID
 
 class SalesViewModel(application: Application) : AndroidViewModel(application) {
     private val productRepository: ProductRepository = RoomProductRepository(application)
+    private val orderRepository: OrderRepository = RoomOrderRepository(application)
 
     // Additional Settings states
     private val _selectedLanguage = MutableStateFlow("Español")
@@ -38,6 +41,11 @@ class SalesViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             productRepository.observeProducts().collect { localProducts ->
                 _products.value = localProducts
+            }
+        }
+        viewModelScope.launch {
+            orderRepository.observeOrders().collect { localOrders ->
+                _orderHistory.value = localOrders
             }
         }
     }
@@ -266,6 +274,12 @@ class SalesViewModel(application: Application) : AndroidViewModel(application) {
 
         _orderHistory.update { listOf(newOrder) + it }
         _lastCreatedOrder.value = newOrder
+
+        viewModelScope.launch {
+            orderRepository.saveOrder(newOrder).onFailure { error ->
+                Log.e(TAG, "No se pudo guardar la orden en Room.", error)
+            }
+        }
 
         // Reset cart and form partially
         _cartItems.value = emptyList()
